@@ -1,5 +1,5 @@
 diff --git a/vendor/external-dns/templates/_helpers.tpl b/helm/external-dns-app/templates/_helpers.tpl
-index 19ce2cb..5f1c284 100644
+index 19ce2cb..68d1f68 100644
 --- a/vendor/external-dns/templates/_helpers.tpl
 +++ b/helm/external-dns-app/templates/_helpers.tpl
 @@ -37,7 +37,15 @@ If release name contains chart name it will be used as a full name.
@@ -45,3 +45,26 @@ index 19ce2cb..5f1c284 100644
  {{- end }}
  
  {{/*
+@@ -122,3 +132,22 @@ Check if any Gateway API sources are enabled
+ true
+ {{- end -}}
+ {{- end }}
++
++{{/*
++Name prefix for the cluster-scoped RBAC objects of a namespaced install. It includes the
++release namespace, so namespaced releases with the same name in different namespaces do
++not conflict over the same ClusterRole.
++*/}}
++{{- define "external-dns.clusterRbacName" -}}
++{{- printf "%s-%s" (include "external-dns.fullname" .) (include "external-dns.namespace" .) -}}
++{{- end }}
++
++{{/*
++Whether the service source watches Nodes: upstream only builds the Node informer when
++--service-type-filter is empty or includes NodePort.
++*/}}
++{{- define "external-dns.serviceWatchesNodes" -}}
++{{- if and (has "service" .Values.sources) (or (empty .Values.serviceTypeFilter) (has "NodePort" .Values.serviceTypeFilter)) -}}
++true
++{{- end -}}
++{{- end }}

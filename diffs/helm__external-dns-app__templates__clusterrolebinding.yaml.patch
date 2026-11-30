@@ -1,0 +1,91 @@
+diff --git a/vendor/external-dns/templates/clusterrolebinding.yaml b/helm/external-dns-app/templates/clusterrolebinding.yaml
+index 64fb33a..dd74a43 100644
+--- a/vendor/external-dns/templates/clusterrolebinding.yaml
++++ b/helm/external-dns-app/templates/clusterrolebinding.yaml
+@@ -17,28 +17,38 @@ subjects:
+     name: {{ template "external-dns.serviceAccountName" . }}
+     namespace: {{ include "external-dns.namespace" . }}
+ {{- if and .Values.rbac.create .Values.namespaced (include "external-dns.hasGatewaySources" .) }}
+-{{- /*
+-     If namespaced=true and gatewayNamespace is NOT set, bind the namespaces ClusterRole.
+-     If gatewayNamespace IS set, we skip cluster-scoped RBAC entirely.
+-  */ -}}
++---
++apiVersion: rbac.authorization.k8s.io/v1
++kind: ClusterRoleBinding
++metadata:
++  name: {{ include "external-dns.clusterRbacName" . }}-namespaces
++  labels:
++    {{- include "external-dns.labels" . | nindent 4 }}
++roleRef:
++  apiGroup: rbac.authorization.k8s.io
++  kind: ClusterRole
++  name: {{ include "external-dns.clusterRbacName" . }}-namespaces
++subjects:
++  - kind: ServiceAccount
++    name: {{ template "external-dns.serviceAccountName" . }}
++    namespace: {{ include "external-dns.namespace" . }}
+ {{- if not .Values.gatewayNamespace }}
+ ---
+ apiVersion: rbac.authorization.k8s.io/v1
+ kind: ClusterRoleBinding
+ metadata:
+-  name: {{ template "external-dns.fullname" . }}-namespaces
++  name: {{ include "external-dns.clusterRbacName" . }}-gateways
+   labels:
+     {{- include "external-dns.labels" . | nindent 4 }}
+ roleRef:
+   apiGroup: rbac.authorization.k8s.io
+   kind: ClusterRole
+-  name: {{ template "external-dns.fullname" . }}-namespaces
++  name: {{ include "external-dns.clusterRbacName" . }}-gateways
+ subjects:
+   - kind: ServiceAccount
+     name: {{ template "external-dns.serviceAccountName" . }}
+     namespace: {{ include "external-dns.namespace" . }}
+-{{- end }}
+-{{- if .Values.gatewayNamespace }}
++{{- else }}
+ ---
+ apiVersion: rbac.authorization.k8s.io/v1
+ kind: RoleBinding
+@@ -56,5 +66,39 @@ subjects:
+     name: {{ template "external-dns.serviceAccountName" . }}
+     namespace: {{ include "external-dns.namespace" . }}
+ {{- end }}
++{{- if .Values.enableGatewayListenerSets }}
++---
++apiVersion: rbac.authorization.k8s.io/v1
++kind: ClusterRoleBinding
++metadata:
++  name: {{ include "external-dns.clusterRbacName" . }}-listenersets
++  labels:
++    {{- include "external-dns.labels" . | nindent 4 }}
++roleRef:
++  apiGroup: rbac.authorization.k8s.io
++  kind: ClusterRole
++  name: {{ include "external-dns.clusterRbacName" . }}-listenersets
++subjects:
++  - kind: ServiceAccount
++    name: {{ template "external-dns.serviceAccountName" . }}
++    namespace: {{ include "external-dns.namespace" . }}
++{{- end }}
++{{- end }}
++{{- if and .Values.rbac.create .Values.namespaced (or (has "node" .Values.sources) (has "pod" .Values.sources) (include "external-dns.serviceWatchesNodes" .)) }}
++---
++apiVersion: rbac.authorization.k8s.io/v1
++kind: ClusterRoleBinding
++metadata:
++  name: {{ include "external-dns.clusterRbacName" . }}-nodes
++  labels:
++    {{- include "external-dns.labels" . | nindent 4 }}
++roleRef:
++  apiGroup: rbac.authorization.k8s.io
++  kind: ClusterRole
++  name: {{ include "external-dns.clusterRbacName" . }}-nodes
++subjects:
++  - kind: ServiceAccount
++    name: {{ template "external-dns.serviceAccountName" . }}
++    namespace: {{ include "external-dns.namespace" . }}
+ {{- end }}
+ {{- end }}

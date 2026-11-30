@@ -1,0 +1,26 @@
+suite: serviceTypeFilter flag
+templates:
+  - templates/deployment.yaml
+release:
+  name: t
+  namespace: dns
+set:
+  policy: sync
+tests:
+  - it: renders no --service-type-filter by default
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].args[*]
+          pattern: ^--service-type-filter=
+  - it: renders one --service-type-filter per entry
+    set:
+      serviceTypeFilter:
+        - LoadBalancer
+        - NodePort
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --service-type-filter=LoadBalancer
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --service-type-filter=NodePort

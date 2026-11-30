@@ -1,0 +1,14 @@
+diff --git a/helm/external-dns-app/templates/deployment.yaml b/helm/external-dns-app/templates/deployment.yaml
+index 584dce1..0744c7e 100644
+--- a/helm/external-dns-app/templates/deployment.yaml
++++ b/helm/external-dns-app/templates/deployment.yaml
+@@ -128,6 +128,9 @@ spec:
+             {{- if .Values.enableGatewayListenerSets }}
+             - --gateway-listener-sets
+             {{- end }}
++            {{- range .Values.serviceTypeFilter }}
++            - --service-type-filter={{ . }}
++            {{- end }}
+             {{- range .Values.domainFilters }}
+             - --domain-filter={{ . }}
+             {{- end }}
