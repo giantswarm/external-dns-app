@@ -180,6 +180,19 @@
             "type": "array",
             "description": "[Environment variables](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the `external-dns` container."
         },
+        "eventsEmit": {
+            "type": "array",
+            "description": "_Kubernetes_ events to emit; valid values are `RecordReady`, `RecordDeleted` & `RecordError`. Setting this also grants the RBAC permission to create `events.k8s.io` events.",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "RecordReady",
+                    "RecordDeleted",
+                    "RecordError"
+                ]
+            },
+            "uniqueItems": true
+        },
         "excludeDomains": {
             "type": "array",
             "description": "Intentionally exclude domains from being managed."
@@ -215,6 +228,17 @@
         "extraVolumes": {
             "type": "array",
             "description": "Extra [volumes](https://kubernetes.io/docs/concepts/storage/volumes/) for the `Pod`."
+        },
+        "fqdnTemplates": {
+            "type": [
+                "array",
+                "null"
+            ],
+            "description": "[FQDN templates](https://kubernetes-sigs.github.io/external-dns/latest/docs/advanced/fqdn-templating) to use for generating DNS records.",
+            "items": {
+                "type": "string"
+            },
+            "uniqueItems": true
         },
         "fullnameOverride": {
             "type": [
@@ -269,6 +293,13 @@
         },
         "hostNetwork": {
             "type": "boolean"
+        },
+        "hostUsers": {
+            "type": [
+                "boolean",
+                "null"
+            ],
+            "description": "Whether the `Pod` shares the host's [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/). Set to `false` to run the `Pod` in its own user namespace, if not set the Kubernetes default will be used."
         },
         "image": {
             "type": "object",
@@ -652,8 +683,31 @@
                         },
                         "securityContext": {
                             "type": "object",
-                            "description": "[Pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container) for the `webhook` container.",
-                            "additionalProperties": true
+                            "description": "[Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container) for the `webhook` container.",
+                            "additionalProperties": true,
+                            "properties": {
+                                "allowPrivilegeEscalation": {
+                                    "type": "boolean"
+                                },
+                                "capabilities": {
+                                    "type": "object",
+                                    "additionalProperties": true,
+                                    "properties": {
+                                        "drop": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
+                                "privileged": {
+                                    "type": "boolean"
+                                },
+                                "readOnlyRootFilesystem": {
+                                    "type": "boolean"
+                                }
+                            }
                         },
                         "service": {
                             "type": "object",

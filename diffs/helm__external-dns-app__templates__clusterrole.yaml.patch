@@ -1,5 +1,5 @@
 diff --git a/vendor/external-dns/templates/clusterrole.yaml b/helm/external-dns-app/templates/clusterrole.yaml
-index d2dd759..9dfac9b 100644
+index bc5d0fe..fb6ad15 100644
 --- a/vendor/external-dns/templates/clusterrole.yaml
 +++ b/helm/external-dns-app/templates/clusterrole.yaml
 @@ -72,7 +72,7 @@ rules:
@@ -20,7 +20,7 @@ index d2dd759..9dfac9b 100644
    - apiGroups: [""]
      resources: ["namespaces"]
      verbs: ["get","watch","list"]
-@@ -151,25 +149,37 @@ rules:
+@@ -156,25 +154,37 @@ rules:
  {{- end }}
  {{- if and .Values.rbac.create .Values.namespaced (include "external-dns.hasGatewaySources" .) }}
  {{- /*
@@ -67,7 +67,7 @@ index d2dd759..9dfac9b 100644
  ---
  apiVersion: rbac.authorization.k8s.io/v1
  kind: Role
-@@ -182,11 +192,41 @@ rules:
+@@ -187,11 +197,41 @@ rules:
    - apiGroups: ["gateway.networking.k8s.io"]
      resources: ["gateways"]
      verbs: ["get","watch","list"]
