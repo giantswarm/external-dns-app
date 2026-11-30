@@ -92,6 +92,7 @@ Kubernetes: `>=1.19.0-0`
 | gatewayNamespace | string | `nil` | _Gateway API_ gateway namespace to watch. When `namespaced=true`, setting this value grants Gateway access with a `Role` in that namespace; without it, _ExternalDNS_ lists Gateways cluster-wide and gets a `ClusterRole`. _ExternalDNS_ still lists Namespaces (and ListenerSets, see `enableGatewayListenerSets`) cluster-wide, so a `ClusterRole` for them is always created. |
 | sourceNamespace | string | `nil` | Source namespace to watch for Kubernetes resources other than Gateway API gateways. Used only when `namespaced=true`. Defaults to Release.Namespace |
 | sources | list | `["service","crd"]` | _Kubernetes_ resources to monitor for DNS entries. |
+| serviceTypeFilter | list | `[]` | Service types the `service` source creates records for (`--service-type-filter`); empty means all types. With `namespaced=true`, the `service` source only gets cluster-wide read access to `Nodes` when this is empty or includes `NodePort`. Set it here rather than through `extraArgs`, so the RBAC follows it. |
 | policy | REQUIRED | `"sync"` | How DNS records are synchronized between sources and providers; must be set explicitly to one of `create-only`, `sync`, or `upsert-only`. |
 | registry | string | `"txt"` | Specify the registry for storing ownership and labels. Valid values are `txt`, `aws-sd`, `crd`, `dynamodb` & `noop`. |
 | txtOwnerId | string | `nil` | Specify an identifier for this instance of _ExternalDNS_ when using a registry other than `noop`. |

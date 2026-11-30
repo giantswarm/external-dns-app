@@ -1,8 +1,8 @@
 diff --git a/vendor/external-dns/values.schema.json b/helm/external-dns-app/values.schema.json
-index e8324c6..43c35d9 100644
+index e8324c6..9970d5e 100644
 --- a/vendor/external-dns/values.schema.json
 +++ b/helm/external-dns-app/values.schema.json
-@@ -1,927 +1,1122 @@
+@@ -1,927 +1,1135 @@
  {
 -  "$schema": "http://json-schema.org/draft-07/schema#",
 -  "type": "object",
@@ -1599,10 +1599,7 @@ index e8324c6..43c35d9 100644
          },
 -        "successThreshold": {
 -          "type": "integer"
-+        "shareProcessNamespace": {
-+            "type": "boolean",
-+            "description": "If `true`, the `Pod` will have [process namespace sharing](https://kubernetes.io/docs/tasks/configure-pod-container/share-process-namespace/) enabled."
-         },
+-        },
 -        "timeoutSeconds": {
 -          "type": "integer"
 -        }
@@ -1638,9 +1635,20 @@ index e8324c6..43c35d9 100644
 -            },
 -            "memory": {
 -              "type": "string"
--            }
++        "serviceTypeFilter": {
++            "type": "array",
++            "description": "Service types the `service` source creates records for (`--service-type-filter`); empty means all types. With `namespaced=true`, the `service` source only gets cluster-wide read access to `Nodes` when this is empty or includes `NodePort`. Set it here rather than through `extraArgs`, so the RBAC follows it.",
++            "items": {
++                "type": "string",
++                "enum": [
++                    "ClusterIP",
++                    "NodePort",
++                    "LoadBalancer",
++                    "ExternalName"
++                ]
+             }
 -          }
--        },
+         },
 -        "requests": {
 -          "type": "object",
 -          "properties": {
@@ -1668,12 +1676,9 @@ index e8324c6..43c35d9 100644
 -        "data": {
 -          "description": "`Secret` data.",
 -          "type": "object"
-+        "sourceNamespace": {
-+            "type": [
-+                "string",
-+                "null"
-+            ],
-+            "description": "Source namespace to watch for Kubernetes resources other than Gateway API gateways. Used only when `namespaced=true`. Defaults to Release.Namespace"
++        "shareProcessNamespace": {
++            "type": "boolean",
++            "description": "If `true`, the `Pod` will have [process namespace sharing](https://kubernetes.io/docs/tasks/configure-pod-container/share-process-namespace/) enabled."
          },
 -        "enabled": {
 -          "description": "If `true`, create a `Secret` to store sensitive provider configuration (**DEPRECATED**).",
@@ -1708,6 +1713,13 @@ index e8324c6..43c35d9 100644
 -            "drop": {
 -              "type": "array",
 -              "items": {
++        "sourceNamespace": {
++            "type": [
++                "string",
++                "null"
++            ],
++            "description": "Source namespace to watch for Kubernetes resources other than Gateway API gateways. Used only when `namespaced=true`. Defaults to Release.Namespace"
++        },
 +        "sources": {
 +            "type": "array",
 +            "description": "_Kubernetes_ resources to monitor for DNS entries.",

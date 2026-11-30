@@ -18,7 +18,12 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 - Grant cluster-scoped read access to Gateway API `listenersets` when `enableGatewayListenerSets` is set together with `namespaced`. ExternalDNS always watches ListenerSets cluster-wide, so the namespaced `Role` was not enough and ExternalDNS failed to sync.
 - Grant cluster-scoped read access to `namespaces` when `namespaced` and `gatewayNamespace` are set with a Gateway source. ExternalDNS lists Namespaces cluster-wide for Gateway sources even with `--gateway-namespace`, so without the `ClusterRole` it failed to sync.
 - Grant cluster-scoped read access to Gateway API `gateways` when `namespaced` is set with a Gateway source and no `gatewayNamespace`. ExternalDNS lists Gateways in `--gateway-namespace` and ignores `--namespace`, so without `gatewayNamespace` it lists them cluster-wide and the namespaced `Role` was not enough.
-- Grant cluster-scoped `list`/`watch` on `nodes` when `namespaced` is set with the `node`, `pod` or `service` source. ExternalDNS lists Nodes cluster-wide for these sources (for `service` unless `--service-type-filter` excludes `NodePort`), so without the `ClusterRole` it failed to sync.
+- Grant cluster-scoped `list`/`watch` on `nodes` when `namespaced` is set with the `node`, `pod` or `service` source. ExternalDNS lists Nodes cluster-wide for these sources, so without the `ClusterRole` it failed to sync. For `service` this only applies when the new `serviceTypeFilter` value is empty or includes `NodePort`.
+- Name the cluster-scoped `ClusterRole`s and `ClusterRoleBinding`s of a namespaced install after the release namespace as well (`<fullname>-<namespace>-<suffix>`), so namespaced releases with the same name in different namespaces no longer conflict. The existing `<fullname>-namespaces` objects are replaced on upgrade.
+
+### Added
+
+- `serviceTypeFilter` value, rendered as `--service-type-filter`. Set it instead of passing the flag through `extraArgs`, so the RBAC follows it.
 
 ## [3.7.2] - 2026-10-29
 

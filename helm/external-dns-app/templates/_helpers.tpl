@@ -132,3 +132,22 @@ Check if any Gateway API sources are enabled
 true
 {{- end -}}
 {{- end }}
+
+{{/*
+Name prefix for the cluster-scoped RBAC objects of a namespaced install. It includes the
+release namespace, so namespaced releases with the same name in different namespaces do
+not conflict over the same ClusterRole.
+*/}}
+{{- define "external-dns.clusterRbacName" -}}
+{{- printf "%s-%s" (include "external-dns.fullname" .) (include "external-dns.namespace" .) -}}
+{{- end }}
+
+{{/*
+Whether the service source watches Nodes: upstream only builds the Node informer when
+--service-type-filter is empty or includes NodePort.
+*/}}
+{{- define "external-dns.serviceWatchesNodes" -}}
+{{- if and (has "service" .Values.sources) (or (empty .Values.serviceTypeFilter) (has "NodePort" .Values.serviceTypeFilter)) -}}
+true
+{{- end -}}
+{{- end }}

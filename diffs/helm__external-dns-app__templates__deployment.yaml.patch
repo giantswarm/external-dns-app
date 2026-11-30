@@ -1,5 +1,5 @@
 diff --git a/vendor/external-dns/templates/deployment.yaml b/helm/external-dns-app/templates/deployment.yaml
-index b6a6935..584dce1 100644
+index b6a6935..0744c7e 100644
 --- a/vendor/external-dns/templates/deployment.yaml
 +++ b/helm/external-dns-app/templates/deployment.yaml
 @@ -28,7 +28,7 @@ spec:
@@ -21,3 +21,13 @@ index b6a6935..584dce1 100644
        {{- with .Values.priorityClassName }}
        priorityClassName: {{ . | quote }}
        {{- end }}
+@@ -125,6 +128,9 @@ spec:
+             {{- if .Values.enableGatewayListenerSets }}
+             - --gateway-listener-sets
+             {{- end }}
++            {{- range .Values.serviceTypeFilter }}
++            - --service-type-filter={{ . }}
++            {{- end }}
+             {{- range .Values.domainFilters }}
+             - --domain-filter={{ . }}
+             {{- end }}

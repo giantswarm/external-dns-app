@@ -1,9 +1,9 @@
 diff --git a/helm/external-dns-app/tests/rbac_test.yaml b/helm/external-dns-app/tests/rbac_test.yaml
 new file mode 100644
-index 0000000..894653c
+index 0000000..3fc2017
 --- /dev/null
 +++ b/helm/external-dns-app/tests/rbac_test.yaml
-@@ -0,0 +1,392 @@
+@@ -0,0 +1,486 @@
 +suite: Cluster-scoped RBAC in namespaced mode
 +templates:
 +  - templates/clusterrole.yaml
@@ -48,7 +48,7 @@ index 0000000..894653c
 +          any: true
 +          kind: ClusterRole
 +          apiVersion: rbac.authorization.k8s.io/v1
-+          name: t-external-dns-namespaces
++          name: t-external-dns-dns-namespaces
 +        template: templates/clusterrole.yaml
 +      - equal:
 +          path: rules
@@ -58,29 +58,29 @@ index 0000000..894653c
 +              verbs: ["get", "watch", "list"]
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-gateways
++          value: t-external-dns-dns-gateways
 +        template: templates/clusterrole.yaml
 +      - isKind:
 +          of: ClusterRole
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-gateways
++          value: t-external-dns-dns-gateways
 +        template: templates/clusterrole.yaml
 +      - equal:
 +          path: roleRef
 +          value:
 +            apiGroup: rbac.authorization.k8s.io
 +            kind: ClusterRole
-+            name: t-external-dns-gateways
++            name: t-external-dns-dns-gateways
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-gateways
++          value: t-external-dns-dns-gateways
 +        template: templates/clusterrolebinding.yaml
 +      - isKind:
 +          of: ClusterRoleBinding
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-gateways
++          value: t-external-dns-dns-gateways
 +        template: templates/clusterrolebinding.yaml
 +      - notContains:
 +          path: rules
@@ -112,13 +112,13 @@ index 0000000..894653c
 +          any: true
 +          kind: ClusterRole
 +          apiVersion: rbac.authorization.k8s.io/v1
-+          name: t-external-dns-namespaces
++          name: t-external-dns-dns-namespaces
 +        template: templates/clusterrole.yaml
 +      - containsDocument:
 +          any: true
 +          kind: ClusterRoleBinding
 +          apiVersion: rbac.authorization.k8s.io/v1
-+          name: t-external-dns-namespaces
++          name: t-external-dns-dns-namespaces
 +        template: templates/clusterrolebinding.yaml
 +      - containsDocument:
 +          any: true
@@ -154,23 +154,23 @@ index 0000000..894653c
 +              verbs: ["get", "watch", "list"]
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-listenersets
++          value: t-external-dns-dns-listenersets
 +        template: templates/clusterrole.yaml
 +      - isKind:
 +          of: ClusterRole
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-listenersets
++          value: t-external-dns-dns-listenersets
 +        template: templates/clusterrole.yaml
 +      - equal:
 +          path: roleRef
 +          value:
 +            apiGroup: rbac.authorization.k8s.io
 +            kind: ClusterRole
-+            name: t-external-dns-listenersets
++            name: t-external-dns-dns-listenersets
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-listenersets
++          value: t-external-dns-dns-listenersets
 +        template: templates/clusterrolebinding.yaml
 +      - equal:
 +          path: subjects
@@ -180,7 +180,7 @@ index 0000000..894653c
 +              namespace: dns
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-listenersets
++          value: t-external-dns-dns-listenersets
 +        template: templates/clusterrolebinding.yaml
 +      - notContains:
 +          path: rules
@@ -203,13 +203,13 @@ index 0000000..894653c
 +          any: true
 +          kind: ClusterRole
 +          apiVersion: rbac.authorization.k8s.io/v1
-+          name: t-external-dns-listenersets
++          name: t-external-dns-dns-listenersets
 +        template: templates/clusterrole.yaml
 +      - containsDocument:
 +          any: true
 +          kind: ClusterRoleBinding
 +          apiVersion: rbac.authorization.k8s.io/v1
-+          name: t-external-dns-listenersets
++          name: t-external-dns-dns-listenersets
 +        template: templates/clusterrolebinding.yaml
 +      - notContains:
 +          path: rules
@@ -293,7 +293,7 @@ index 0000000..894653c
 +              verbs: ["get", "watch", "list"]
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-namespaces
++          value: t-external-dns-dns-namespaces
 +      - equal:
 +          path: rules
 +          value:
@@ -302,7 +302,7 @@ index 0000000..894653c
 +              verbs: ["get", "watch", "list"]
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-gateways
++          value: t-external-dns-dns-gateways
 +      - equal:
 +          path: rules
 +          value:
@@ -311,7 +311,7 @@ index 0000000..894653c
 +              verbs: ["get", "watch", "list"]
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-listenersets
++          value: t-external-dns-dns-listenersets
 +      - contains:
 +          path: rules
 +          content:
@@ -339,23 +339,23 @@ index 0000000..894653c
 +              verbs: ["list", "watch"]
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-nodes
++          value: t-external-dns-dns-nodes
 +        template: templates/clusterrole.yaml
 +      - isKind:
 +          of: ClusterRole
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-nodes
++          value: t-external-dns-dns-nodes
 +        template: templates/clusterrole.yaml
 +      - equal:
 +          path: roleRef
 +          value:
 +            apiGroup: rbac.authorization.k8s.io
 +            kind: ClusterRole
-+            name: t-external-dns-nodes
++            name: t-external-dns-dns-nodes
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-nodes
++          value: t-external-dns-dns-nodes
 +        template: templates/clusterrolebinding.yaml
 +      - equal:
 +          path: subjects
@@ -365,7 +365,7 @@ index 0000000..894653c
 +              namespace: dns
 +        documentSelector:
 +          path: metadata.name
-+          value: t-external-dns-nodes
++          value: t-external-dns-dns-nodes
 +        template: templates/clusterrolebinding.yaml
 +
 +  - it: namespaced install grants nodes cluster-wide for the node and pod sources
@@ -380,7 +380,7 @@ index 0000000..894653c
 +          any: true
 +          kind: ClusterRole
 +          apiVersion: rbac.authorization.k8s.io/v1
-+          name: t-external-dns-nodes
++          name: t-external-dns-dns-nodes
 +
 +  - it: cluster-scoped install keeps nodes in the main ClusterRole
 +    set:
@@ -396,3 +396,97 @@ index 0000000..894653c
 +            apiGroups: [""]
 +            resources: ["nodes"]
 +            verbs: ["list", "watch"]
++
++  - it: namespaced install names its cluster-scoped RBAC after the release namespace
++    release:
++      namespace: team-b
++    set:
++      namespaced: true
++      enableGatewayListenerSets: true
++      sources:
++        - service
++        - gateway-httproute
++    asserts:
++      - containsDocument:
++          any: true
++          kind: ClusterRole
++          apiVersion: rbac.authorization.k8s.io/v1
++          name: t-external-dns-team-b-namespaces
++        template: templates/clusterrole.yaml
++      - containsDocument:
++          any: true
++          kind: ClusterRole
++          apiVersion: rbac.authorization.k8s.io/v1
++          name: t-external-dns-team-b-gateways
++        template: templates/clusterrole.yaml
++      - containsDocument:
++          any: true
++          kind: ClusterRole
++          apiVersion: rbac.authorization.k8s.io/v1
++          name: t-external-dns-team-b-listenersets
++        template: templates/clusterrole.yaml
++      - containsDocument:
++          any: true
++          kind: ClusterRole
++          apiVersion: rbac.authorization.k8s.io/v1
++          name: t-external-dns-team-b-nodes
++        template: templates/clusterrole.yaml
++      - equal:
++          path: roleRef.name
++          value: t-external-dns-team-b-nodes
++        documentSelector:
++          path: metadata.name
++          value: t-external-dns-team-b-nodes
++        template: templates/clusterrolebinding.yaml
++
++  - it: namespaced service source without NodePort in serviceTypeFilter creates no cluster-scoped RBAC
++    set:
++      namespaced: true
++      sources:
++        - service
++      serviceTypeFilter:
++        - LoadBalancer
++    asserts:
++      - hasDocuments:
++          count: 1
++        template: templates/clusterrole.yaml
++      - isKind:
++          of: Role
++        template: templates/clusterrole.yaml
++      - hasDocuments:
++          count: 1
++        template: templates/clusterrolebinding.yaml
++      - isKind:
++          of: RoleBinding
++        template: templates/clusterrolebinding.yaml
++
++  - it: namespaced service source with NodePort in serviceTypeFilter grants nodes cluster-wide
++    set:
++      namespaced: true
++      sources:
++        - service
++      serviceTypeFilter:
++        - LoadBalancer
++        - NodePort
++    template: templates/clusterrole.yaml
++    asserts:
++      - containsDocument:
++          any: true
++          kind: ClusterRole
++          apiVersion: rbac.authorization.k8s.io/v1
++          name: t-external-dns-dns-nodes
++
++  - it: serviceTypeFilter does not drop nodes for the node and pod sources
++    set:
++      namespaced: true
++      sources:
++        - pod
++      serviceTypeFilter:
++        - LoadBalancer
++    template: templates/clusterrole.yaml
++    asserts:
++      - containsDocument:
++          any: true
++          kind: ClusterRole
++          apiVersion: rbac.authorization.k8s.io/v1
++          name: t-external-dns-dns-nodes

@@ -1,5 +1,5 @@
 diff --git a/vendor/external-dns/templates/clusterrole.yaml b/helm/external-dns-app/templates/clusterrole.yaml
-index d2dd759..ae22e81 100644
+index d2dd759..9dfac9b 100644
 --- a/vendor/external-dns/templates/clusterrole.yaml
 +++ b/helm/external-dns-app/templates/clusterrole.yaml
 @@ -72,7 +72,7 @@ rules:
@@ -20,7 +20,7 @@ index d2dd759..ae22e81 100644
    - apiGroups: [""]
      resources: ["namespaces"]
      verbs: ["get","watch","list"]
-@@ -151,12 +149,9 @@ rules:
+@@ -151,25 +149,37 @@ rules:
  {{- end }}
  {{- if and .Values.rbac.create .Values.namespaced (include "external-dns.hasGatewaySources" .) }}
  {{- /*
@@ -36,7 +36,12 @@ index d2dd759..ae22e81 100644
  ---
  apiVersion: rbac.authorization.k8s.io/v1
  kind: ClusterRole
-@@ -168,8 +163,23 @@ rules:
+ metadata:
+-  name: {{ template "external-dns.fullname" . }}-namespaces
++  name: {{ include "external-dns.clusterRbacName" . }}-namespaces
+   labels:
+     {{- include "external-dns.labels" . | nindent 4 }}
+ rules:
    - apiGroups: [""]
      resources: ["namespaces"]
      verbs: ["get","watch","list"]
@@ -51,7 +56,7 @@ index d2dd759..ae22e81 100644
 +apiVersion: rbac.authorization.k8s.io/v1
 +kind: ClusterRole
 +metadata:
-+  name: {{ template "external-dns.fullname" . }}-gateways
++  name: {{ include "external-dns.clusterRbacName" . }}-gateways
 +  labels:
 +    {{- include "external-dns.labels" . | nindent 4 }}
 +rules:
@@ -76,7 +81,7 @@ index d2dd759..ae22e81 100644
 +apiVersion: rbac.authorization.k8s.io/v1
 +kind: ClusterRole
 +metadata:
-+  name: {{ template "external-dns.fullname" . }}-listenersets
++  name: {{ include "external-dns.clusterRbacName" . }}-listenersets
 +  labels:
 +    {{- include "external-dns.labels" . | nindent 4 }}
 +rules:
@@ -87,15 +92,15 @@ index d2dd759..ae22e81 100644
  {{- end }}
 +{{- /*
 +     The node, pod and service sources watch Nodes cluster-wide, ignoring --namespace
-+     (the service source unless --service-type-filter excludes NodePort), so they
-+     need a ClusterRole for them.
++     (the service source only when serviceTypeFilter is empty or includes NodePort),
++     so they need a ClusterRole for them.
 +  */}}
-+{{- if and .Values.rbac.create .Values.namespaced (or (has "node" .Values.sources) (has "pod" .Values.sources) (has "service" .Values.sources)) }}
++{{- if and .Values.rbac.create .Values.namespaced (or (has "node" .Values.sources) (has "pod" .Values.sources) (include "external-dns.serviceWatchesNodes" .)) }}
 +---
 +apiVersion: rbac.authorization.k8s.io/v1
 +kind: ClusterRole
 +metadata:
-+  name: {{ template "external-dns.fullname" . }}-nodes
++  name: {{ include "external-dns.clusterRbacName" . }}-nodes
 +  labels:
 +    {{- include "external-dns.labels" . | nindent 4 }}
 +rules:

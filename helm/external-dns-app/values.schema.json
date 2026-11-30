@@ -1057,6 +1057,19 @@
         "serviceType": {
             "type": "string"
         },
+        "serviceTypeFilter": {
+            "type": "array",
+            "description": "Service types the `service` source creates records for (`--service-type-filter`); empty means all types. With `namespaced=true`, the `service` source only gets cluster-wide read access to `Nodes` when this is empty or includes `NodePort`. Set it here rather than through `extraArgs`, so the RBAC follows it.",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "ClusterIP",
+                    "NodePort",
+                    "LoadBalancer",
+                    "ExternalName"
+                ]
+            }
+        },
         "shareProcessNamespace": {
             "type": "boolean",
             "description": "If `true`, the `Pod` will have [process namespace sharing](https://kubernetes.io/docs/tasks/configure-pod-container/share-process-namespace/) enabled."
