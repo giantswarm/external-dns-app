@@ -2,8 +2,8 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - helmChart:
-      appVersion: 0.23.0
-      version: 1.23.0
+      appVersion: 0.24.0
+      version: 1.24.0
     path: external-dns
   path: vendor
 - contents:

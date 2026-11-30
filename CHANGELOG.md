@@ -11,6 +11,7 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 - Replace the allow-all egress NetworkPolicy with least-privilege rules. `ciliumNetworkPolicy.enabled`, which had no effect, now renders a CiliumNetworkPolicy instead of the NetworkPolicy, with rules overridable through `ciliumNetworkPolicy.egress` and `ciliumNetworkPolicy.ingress`.
 - Limit metrics ingress to `alloy-metrics`.
+- Update upstream chart to v1.24.0 (external-dns v0.24.0): adds `fqdnTemplates`, `eventsEmit` and `hostUsers` values, CRD admission validation, and a restricted default security context for the webhook container.
 - Render no network policy when `hostNetwork` is enabled.
 - **Breaking**: Install CRDs from the `giantswarm/external-dns-crds` image with a pre-install and pre-upgrade hook Job instead of the `kubectl-apply-job` subchart. The `kubectlApplyJob` values are removed and have to be dropped from user values.
 
