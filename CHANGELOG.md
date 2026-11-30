@@ -11,8 +11,10 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 - Replace the allow-all egress NetworkPolicy with least-privilege rules. `ciliumNetworkPolicy.enabled`, which had no effect, now renders a CiliumNetworkPolicy instead of the NetworkPolicy, with rules overridable through `ciliumNetworkPolicy.egress` and `ciliumNetworkPolicy.ingress`.
 - Limit metrics ingress to `alloy-metrics`.
-- Update upstream chart to v1.24.0 (external-dns v0.24.0): adds `fqdnTemplates`, `eventsEmit` and `hostUsers` values, CRD admission validation, and a restricted default security context for the webhook container.
-  - Existing `DNSEndpoint` objects that fail the new CRD validation can no longer be updated until fixed.
+- Update upstream chart to v1.24.0 (external-dns v0.24.0):
+  - Add `fqdnTemplates`, `eventsEmit` and `hostUsers` values.
+  - Default the webhook container to a restricted security context.
+  - Validate `DNSEndpoint` and `DNSRecord` CRDs at admission. Existing objects that fail validation can no longer be updated until fixed.
   - `gateway-httproute`: a hostname from an annotation or FQDN template now suppresses the listener hostname fallback, so with `policy: sync` records previously created from the listener get deleted.
   - `gateway-tcproute` requires Gateway API CRDs v1.6.0 or newer.
 - Render no network policy when `hostNetwork` is enabled.
