@@ -4,7 +4,7 @@ Configure external DNS servers for Kubernetes Ingresses and Services
 
 ![Version: 3.7.2](https://img.shields.io/badge/Version-3.7.2-informational?style=flat-square)
 
-![AppVersion: 0.23.0](https://img.shields.io/badge/AppVersion-0.23.0-informational?style=flat-square)
+![AppVersion: 0.24.0](https://img.shields.io/badge/AppVersion-0.24.0-informational?style=flat-square)
 
 **Homepage:** <https://github.com/giantswarm/external-dns-app>
 
